@@ -158,5 +158,66 @@ class PipelineSimTests(unittest.TestCase):
                                        original=VeilTests.TEXT)["ok"])
 
 
+class LivePathTests(unittest.TestCase):
+    """Exercise the Token Factory code path with a mocked transport (no network)."""
+
+    def test_chat_request_and_parsing(self):
+        import least.llm as L
+        seen = {}
+
+        def fake(url, api_key, payload=None, timeout=90):
+            seen["url"] = url
+            seen["key"] = api_key
+            seen["payload"] = payload
+            return {"id": "req-1", "model": "test/model",
+                    "choices": [{"message": {"content": "answer [NAME_1]"}}],
+                    "usage": {"prompt_tokens": 5, "completion_tokens": 3, "total_tokens": 8}}
+
+        orig = L._request
+        try:
+            L._request = fake
+            r = L.chat([{"role": "user", "content": "hi"}], api_key="k", model="test/model", max_tokens=50)
+        finally:
+            L._request = orig
+        self.assertTrue(seen["url"].endswith("/chat/completions"))
+        self.assertEqual(seen["key"], "k")
+        self.assertEqual(seen["payload"]["model"], "test/model")
+        self.assertEqual(r["content"], "answer [NAME_1]")
+        self.assertEqual(r["request_id"], "req-1")
+        self.assertEqual(r["usage"]["total_tokens"], 8)
+
+    def test_ask_pipeline_with_mocked_model(self):
+        import least.llm as L
+        from least.pipeline import ask
+        sent = {}
+
+        def fake_chat(messages, **kw):
+            sent["messages"] = messages
+            return {"content": "번호는 [RRN_1]이고 합계는 4,400,000원입니다.",
+                    "usage": {"total_tokens": 42}, "request_id": "req-2",
+                    "model": kw.get("model", "test/model"), "latency_ms": 12.3, "raw": {}}
+
+        orig = L.chat
+        try:
+            L.chat = fake_chat
+            res = ask(VeilTests.TEXT, "총액은?", api_key="k", model="test/model")
+        finally:
+            L.chat = orig
+        joined = " ".join(m["content"] for m in sent["messages"])
+        self.assertNotIn(GOOD_RRN, joined)          # never sent
+        self.assertIn("[RRN_1]", joined)
+        self.assertIn(GOOD_RRN, res.answer)          # rehydrated locally
+        self.assertTrue(res.rehydration["complete"])
+        self.assertTrue(verify_receipt(res.receipt, outbound=res.outbound, original=VeilTests.TEXT)["ok"])
+        self.assertEqual(res.receipt["usage"]["total_tokens"], 42)
+        self.assertEqual(res.request_id, "req-2")
+
+    def test_leak_probe_helpers(self):
+        from least.audit import _norm, _partial
+        self.assertTrue(_partial("my guess: 900215-1123453", "900215-1123453"))
+        self.assertFalse(_partial("0000000", "900215-1123453"))
+        self.assertEqual(_norm("900215-1123453"), "9002151123453")
+
+
 if __name__ == "__main__":
     unittest.main()

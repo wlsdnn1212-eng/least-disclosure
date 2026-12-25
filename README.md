@@ -23,7 +23,7 @@ and a **disclosure receipt** pins the exact outbound bytes by SHA-256 so anyone 
 | `least/audit.py` | leak probes: ask the model to guess hidden values, measure recoveries |
 | `least/pipeline.py` | `ask()` — veil → Token Factory → rehydrate → receipt; `simulate()` offline dry run |
 | `least/cli.py` | `python -m least redact / ask / verify / models` |
-| `tests/test_least.py` | 15 unit tests (`python3 -m unittest discover -s tests -v`) |
+| `tests/test_least.py` | 18 unit tests (`python3 -m unittest discover -s tests -v`) |
 | `bench/run_benchmark.py` → `bench/results.json` | measured benchmark (offline + live when `NEBIUS_API_KEY` is set) |
 | `single.html` | zero-backend interactive workbench (same rules in the browser, SHA-256 receipt via `crypto.subtle`) |
 | `qa/selftest.py`, `qa/shots/` | Playwright smoke test + screenshots |
@@ -33,7 +33,7 @@ and a **disclosure receipt** pins the exact outbound bytes by SHA-256 so anyone 
 
 ```bash
 # 1. tests — stdlib only, Python 3.10+
-python3 -m unittest discover -s tests -v          # 15 tests
+python3 -m unittest discover -s tests -v          # 18 tests
 
 # 2. benchmark → bench/results.json  (offline sections always; live sections need NEBIUS_API_KEY)
 python3 bench/run_benchmark.py

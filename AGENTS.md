@@ -7,7 +7,7 @@ PDFs, render previews or run the browser QA.
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-Expect: `Ran 15 tests ... OK`.
+Expect: `Ran 18 tests ... OK`.
 
 ## 2. Benchmark (every number in the report, deck and demo)
 ```bash
