@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEAST — Ask anything. Send the least.</title>
+<meta name="description" content="LEAST is a least-disclosure layer for AI agents: it veils personal data locally, sends only typed placeholders to Nebius Token Factory, rehydrates the answer on your machine and issues a verifiable disclosure receipt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0E14'/%3E%3Crect x='14' y='26' width='36' height='12' rx='2' fill='%237CF7C4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0E14; --ink-2:#111623; --ink-3:#182031; --line:#222C40; --line-2:#2E3A52;
+  --text:#E9EEF5; --muted:#8C99AE; --dim:#5E6B82;
+  --mint:#7CF7C4; --mint-d:#10B981; --mint-ink:#04231A;
+  --red:#FF6B5E; --amber:#F5B84B; --blue:#6CB4FF;
+  --paper:#F3F5F8;
+  --radius:14px;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--ink);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--mint)}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:-999px;top:0;background:var(--mint);color:var(--mint-ink);padding:8px 14px;z-index:99;font-weight:700}
+.skip:focus{left:8px;top:8px}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,14,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900;letter-spacing:.02em;font-size:19px}
+.brand .bar{display:inline-block;width:26px;height:11px;background:var(--mint);border-radius:2px}
+.topnav{display:flex;gap:22px;align-items:center;font-size:13.5px;font-weight:600}
+.topnav a{color:#B7C3D4;text-decoration:none}
+.topnav a:hover{color:#fff}
+.topnav .gh{color:var(--mint)}
+
+/* hero */
+.hero{padding:74px 0 58px;position:relative;overflow:hidden;background:
+  radial-gradient(760px 440px at 92% -12%, rgba(124,247,196,.13), transparent 62%),
+  radial-gradient(620px 400px at -6% 112%, rgba(108,180,255,.12), transparent 62%);}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--mint);margin-bottom:24px}
+.hero h1{font-size:clamp(42px,6.4vw,82px);line-height:.98;letter-spacing:-.04em;font-weight:900;margin:0 0 20px}
+.hero h1 .redact{display:inline-block;position:relative;color:transparent}
+.hero h1 .redact::after{content:"";position:absolute;left:0;right:0;top:18%;bottom:14%;background:var(--mint);border-radius:3px}
+.lede{font-size:19px;color:#C3CEDD;max-width:820px;margin:0 0 28px}
+.lede strong{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+.chip{font-family:var(--mono);font-size:12px;color:#B7C3D4;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px}
+.chip b{color:var(--mint);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;text-decoration:none;border:1px solid var(--line-2);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn:hover{border-color:var(--mint);color:#fff}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+.btn.primary:hover{background:#A5FBD7;color:var(--mint-ink)}
+.btn.sm{padding:8px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* sections */
+section{padding:64px 0;border-top:1px solid var(--line)}
+.sec-head{margin-bottom:28px}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--mint);letter-spacing:.12em;margin-bottom:8px}
+h2{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.025em;margin:0 0 8px;font-weight:800}
+.sub{color:var(--muted);font-size:16px;max-width:760px;margin:0}
+
+/* workbench */
+.wb{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
+.panel h3{margin:0 0 10px;font-size:13px;font-family:var(--mono);font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.panel h3 b{color:var(--text)}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sample{border:1px solid var(--line-2);background:transparent;color:#B7C3D4;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.sample:hover{border-color:var(--mint)}
+.sample[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+textarea#doc{width:100%;min-height:238px;background:var(--ink);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.65;resize:vertical}
+textarea#doc:focus{outline:2px solid var(--mint);outline-offset:1px}
+.qrow{display:flex;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+input#q{flex:1;min-width:220px;background:var(--ink);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;font-size:14px;font-family:var(--font)}
+input#q:focus{outline:2px solid var(--mint);outline-offset:1px}
+.masked{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12.5px;line-height:1.7;background:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:14px;min-height:238px}
+.ph{display:inline-block;background:rgba(124,247,196,.14);color:var(--mint);border:1px solid rgba(124,247,196,.45);border-radius:5px;padding:0 4px;font-weight:700}
+.withheld{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.wtag{font-family:var(--mono);font-size:12px;border-radius:6px;padding:4px 8px;background:rgba(255,107,94,.10);border:1px solid rgba(255,107,94,.38);color:#FFB4AC}
+.wtag b{color:#fff}
+.answer{margin-top:14px;background:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:14px;min-height:70px;font-size:14px;white-space:pre-wrap}
+.answer .lbl{font-family:var(--mono);font-size:11px;color:var(--dim);display:block;margin-bottom:6px}
+.ans-raw{font-family:var(--mono);font-size:12.5px;color:#B7C3D4;white-space:pre-wrap;word-break:break-word}
+.ans-final{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2);font-size:15px}
+.ans-final .restored{color:var(--mint);font-weight:700}
+.simnote{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .v{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.stat .v.mint{color:var(--mint)}
+.stat .k{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+
+/* receipt */
+.receipt-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+pre#receipt-json{background:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:14px;font-family:var(--mono);font-size:11.6px;line-height:1.6;overflow:auto;max-height:360px;margin:0;white-space:pre-wrap;word-break:break-all}
+.verify-box{display:flex;flex-direction:column;gap:12px}
+.vresult{font-family:var(--mono);font-size:13px;border-radius:10px;padding:12px 14px;border:1px solid var(--line-2);background:var(--ink)}
+.vresult.ok{border-color:rgba(124,247,196,.6);color:var(--mint)}
+.vresult.bad{border-color:rgba(255,107,94,.65);color:#FFB4AC}
+
+/* bench */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+.bench-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bignums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.bn{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.bn .v{font-size:26px;font-weight:800;color:var(--mint);letter-spacing:-.02em}
+.bn .k{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--mint);margin-bottom:8px}
+.step h4{margin:0 0 6px;font-size:16px}
+.step p{margin:0;font-size:13.5px;color:var(--muted)}
+
+/* limits */
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.limit{background:var(--ink-2);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:14px 16px;font-size:13.5px;color:#C3CEDD}
+.limit b{color:#fff}
+
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:13px}
+footer a{color:var(--mint);text-decoration:none}
+.foot-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+
+@media (max-width:900px){
+  .wb,.receipt-grid,.bench-grid,.limits{grid-template-columns:1fr}
+  .steps,.stats,.bignums{grid-template-columns:1fr 1fr}
+  .topnav{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#workbench">Skip to the workbench</a>
+
+<header class="topbar">
+  <a class="brand" href="#top"><span class="bar" aria-hidden="true"></span>LEAST</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#workbench">Workbench</a>
+    <a href="#receipt">Receipt</a>
+    <a href="#bench">Benchmark</a>
+    <a href="#how">How it works</a>
+    <a href="#limits">Limits</a>
+    <a class="gh" href="https://github.com/wlsdnn1212-eng/least-disclosure" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<section class="hero" id="top" style="border-top:0">
+  <div class="wrap">
+    <div class="eyebrow">NEBIUS AI BUILDER HACKATHON · LEAST-DISCLOSURE LAYER FOR AI AGENTS</div>
+    <h1>Ask anything.<br>Send the <span class="redact">least</span>.</h1>
+    <p class="lede">LEAST veils <strong>personal data on your machine</strong> before a single character reaches the model.
+      The model reasons over <strong>typed placeholders</strong> on Nebius Token Factory, the answer is rehydrated locally,
+      and a <strong>verifiable disclosure receipt</strong> records exactly what left.</p>
+    <div class="chips">
+      <span class="chip"><b>Nebius Token Factory</b> · chat completions API</span>
+      <span class="chip">Korean-first PII <b>+ checksum / Luhn</b></span>
+      <span class="chip">Outbound <b>SHA-256</b> receipt</span>
+      <span class="chip">Zero backend · runs in this page</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="#workbench">Try the workbench</a>
+      <a class="btn" href="#bench">See the measured benchmark</a>
+      <a class="btn" href="docs/LEAST_Report.pdf">Report (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<section id="workbench">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 · WORKBENCH</div>
+      <h2>See what the model sees.</h2>
+      <p class="sub">Everything in this panel is computed in your browser with the same rules as the Python package.
+        Edit the document, veiling re-runs live. <b>Nothing is sent anywhere.</b></p>
+    </div>
+
+    <div class="samples" role="group" aria-label="Sample documents">
+      <button class="sample" data-sample="hr" aria-pressed="true">인사 메모</button>
+      <button class="sample" data-sample="hospital" aria-pressed="false">진료 기록</button>
+      <button class="sample" data-sample="invoice" aria-pressed="false">세금계산서</button>
+      <button class="sample" data-sample="en" aria-pressed="false">EN incident note</button>
+    </div>
+
+    <div class="wb">
+      <div class="panel">
+        <h3>① <b>Your document</b> — stays on this machine</h3>
+        <textarea id="doc" spellcheck="false" aria-label="Your document"></textarea>
+        <div class="qrow">
+          <input id="q" aria-label="Question for the model">
+          <button class="btn primary" id="run">Veil &amp; ask →</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>② <b>What the model sees</b> — outbound payload</h3>
+        <div class="masked" id="outbound" aria-live="polite"></div>
+        <div class="withheld" id="withheld"></div>
+        <div class="answer" id="answer">
+          <span class="lbl">ANSWER</span>
+          <span id="ans-empty" style="color:var(--dim)">Press “Veil &amp; ask” to run the local pipeline.</span>
+        </div>
+        <div class="simnote" id="simnote"></div>
+      </div>
+    </div>
+
+    <div class="stats" id="wbstats"></div>
+  </div>
+</section>
+
+<section id="receipt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 · DISCLOSURE RECEIPT</div>
+      <h2>Proof of what left — without the secret.</h2>
+      <p class="sub">The receipt hashes the exact outbound text (SHA-256), the inbound text with a per-receipt salt —
+        and never stores a sensitive value. Change one character of the outbound payload and verification fails.</p>
+    </div>
+    <div class="receipt-grid">
+      <div class="panel">
+        <h3>receipt · <span id="rid" class="mono">LSR-…</span></h3>
+        <pre id="receipt-json">{}</pre>
+      </div>
+      <div class="panel verify-box">
+        <h3>verify in your browser</h3>
+        <div class="vresult" id="vres">Not verified yet.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="verify">Verify receipt</button>
+          <button class="btn" id="tamper">Tamper 1 character</button>
+          <button class="btn" id="restore">Restore</button>
+        </div>
+        <p class="sub" style="font-size:13.5px">The browser recomputes <code class="mono">sha256(outbound)</code> and the receipt hash
+          and compares both. This is the same check as <code class="mono">python -m least verify</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bench">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 · BENCHMARK</div>
+      <h2>Measured, not asserted.</h2>
+      <p class="sub" id="bench-sub">From <code class="mono">bench/results.json</code> — synthetic bilingual corpus, fixed seed 20261225.</p>
+    </div>
+    <div class="bignums" id="bignums"></div>
+    <div class="bench-grid">
+      <div class="panel">
+        <h3>detector · per kind <span id="det-docs" class="mono"></span></h3>
+        <div style="overflow:auto">
+          <table id="det-table"><thead><tr><th>kind</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th class="num">precision</th><th class="num">recall</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="simnote" id="abl"></p>
+      </div>
+      <div class="panel">
+        <h3>veil() · non-disclosure &amp; speed</h3>
+        <table id="veil-table"><tbody></tbody></table>
+        <p class="simnote" id="veil-note"></p>
+      </div>
+    </div>
+    <div class="panel" id="live-panel" style="margin-top:18px;display:none">
+      <h3>live · Nebius Token Factory <span id="live-model" class="mono"></span></h3>
+      <table id="live-table"><tbody></tbody></table>
+      <p class="simnote" id="live-note"></p>
+    </div>
+    <div class="panel" id="stress-panel" style="margin-top:18px;display:none">
+      <h3>stress set · where the rules deliberately fail</h3>
+      <table id="stress-table"><tbody></tbody></table>
+      <p class="simnote">A free-standing name with no role, label or lexicon entry is not detected — LEAST says so instead of pretending.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 · HOW IT WORKS</div>
+      <h2>Four steps. One of them leaves your machine.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01 · DETECT</div><h4>Find what matters</h4><p>Korean RRN with checksum, cards with Luhn, phones, emails, accounts, addresses, passports, licences, API keys, name+role contexts, custom lexicon.</p></div>
+      <div class="step"><div class="n">02 · VEIL</div><h4>Swap for typed tokens</h4><p>Same value → same token ([RRN_1], [PHONE_1]). The model can compare, sort and aggregate tokens without knowing what they hide.</p></div>
+      <div class="step"><div class="n">03 · REASON</div><h4>Nebius Token Factory</h4><p>The veiled prompt is sent straight to the Token Factory chat-completions API. That is the only thing that leaves.</p></div>
+      <div class="step"><div class="n">04 · REHYDRATE</div><h4>Answer + receipt</h4><p>Placeholders in the answer are restored locally. Unknown placeholders are flagged. The receipt commits to the outbound bytes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">05 · HONEST LIMITS</div>
+      <h2>What LEAST does not promise.</h2>
+    </div>
+    <div class="limits">
+      <div class="limit"><b>Names need context.</b> Rule-based Korean name detection fires on role/label contexts (환자 김○○ 님, 성명: …) or on your lexicon. A free-standing name with neither is not caught — the stress test shows it.</div>
+      <div class="limit"><b>Masking is not anonymisation.</b> Remaining context can hint at a hidden value. LEAST measures that with leak probes against the model; a 0 recovery is evidence, not proof.</div>
+      <div class="limit"><b>Rules know patterns, not meaning.</b> New identifier formats, OCR noise, or an unknown bank layout need new rules or a lexicon entry.</div>
+      <div class="limit"><b>Placeholder damage is reported, not repaired.</b> If a model drops, merges or invents a placeholder, rehydration flags it (unknown / unused) instead of guessing.</div>
+      <div class="limit"><b>This page simulates the model.</b> Offline answers are deterministic templates; the live answers come from the benchmark's Token Factory run (shown above when present). No API key is embedded in this page.</div>
+      <div class="limit"><b>Scope.</b> Single-turn text. No image/PDF text extraction, no streaming, no multi-user policy service yet.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <div>LEAST · “Ask anything. Send the least.” — <b>Jinwoo Ok</b>, Nebius AI Builder Hackathon 2026–27</div>
+    <div>Repo <a href="https://github.com/wlsdnn1212-eng/least-disclosure">wlsdnn1212-eng/least-disclosure</a> · MIT</div>
+  </div>
+</footer>
+
+<script id="bench-data" type="application/json">/*RESULTS_START*/{"meta":{"project":"LEAST","seed":20261225,"docs":500,"python":"3.12.16","platform":"Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41","generated_at":"2026-12-25T09:26:32+00:00"},"detector":{"docs":500,"gold_spans":3400,"per_kind":{"ACCOUNT":{"tp":300,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"ADDRESS":{"tp":400,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"CARD":{"tp":200,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"CLIENT":{"tp":300,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"DRIVER":{"tp":100,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"EMAIL":{"tp":500,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"IP":{"tp":100,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"NAME":{"tp":500,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"PASSPORT":{"tp":100,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"PHONE":{"tp":600,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"PROJECT":{"tp":200,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"RRN":{"tp":200,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0},"SECRET":{"tp":200,"fp":0,"fn":0,"precision":1.0,"recall":1.0,"f1":1.0}},"micro_precision":1.0,"micro_recall":1.0,"micro_f1":1.0,"fp_examples":[],"validator_ablation":{"naive_regex_only":{"rrn":{"tp":200,"fp":100},"card":{"tp":200,"fp":700}},"validated":{"rrn":{"tp":200,"fp":0},"card":{"tp":200,"fp":0}}}},"veil":{"docs":500,"gold_values_checked":3400,"gold_values_visible_after_veil":0,"leak_examples":[],"gold_spans_covered_by_mask":3400,"coverage":1.0,"bytes_in":194253,"bytes_out":150954,"byte_shrink_pct":22.29,"rehydration":{"docs_with_tokens":500,"roundtrip_ok":500},"latency_us":{"calls":3000,"p50":127.6,"p95":144.4,"p99":184.7,"mean":128.4,"docs_per_second":7777.1}},"stress":[{"case":"Korean name, no role/label, no lexicon","n":20,"detected":0,"recall":0.0},{"case":"Korean name, no context, with lexicon","n":20,"detected":20,"recall":1.0},{"case":"Korean name + role suffix (담당자 … 님)","n":20,"detected":20,"recall":1.0},{"case":"English name, no title/label","n":20,"detected":0,"recall":0.0},{"case":"RRN without hyphen","n":1,"detected":1,"recall":1.0},{"case":"RRN with space","n":1,"detected":1,"recall":1.0},{"case":"mobile phone without hyphens","n":20,"detected":20,"recall":1.0},{"case":"email followed by a full stop","n":20,"detected":20,"recall":1.0}],"live":null,"live_note":"NEBIUS_API_KEY not set at benchmark time; live section skipped.","wall_seconds":0.5}/*RESULTS_END*/</script>
+
+<script>
+/* ============================================================================
+   LEAST single-file demo — detectors, veil, rehydrate, receipt (SHA-256).
+   The rules mirror least/detectors.py in the Python package.
+   ========================================================================== */
+(function(){
+"use strict";
+
+/* ---------- crypto ---------- */
+async function sha256Hex(str){
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+window.__leastSha256 = sha256Hex;
+
+/* ---------- validators ---------- */
+function rrnCheck(d){
+  if(d.length !== 13 || !/^\d+$/.test(d)) return false;
+  const mm = +d.slice(2,4), dd = +d.slice(4,6);
+  if(mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+  const w = [2,3,4,5,6,7,8,9,2,3,4,5];
+  let s = 0; for(let i=0;i<12;i++) s += (+d[i]) * w[i];
+  const base = (11 - (s % 11)) % 10, chk = +d[12];
+  if(base === chk) return true;
+  if(((base + 2) % 10) === chk && "5678".includes(d[6])) return true;
+  return false;
+}
+function luhnValid(d){
+  if(d.length < 13 || d.length > 19 || !/^\d+$/.test(d)) return false;
+  let sum = 0, alt = false;
+  for(let i=d.length-1;i>=0;i--){
+    let n = +d[i];
+    if(alt){ n *= 2; if(n > 9) n -= 9; }
+    sum += n; alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+/* ---------- regexes (mirror of least/detectors.py) ---------- */
+const R = {
+  rrn: /(?<!\d)(\d{6})[- ]?(\d{7})(?!\d)/g,
+  card: /(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])/g,
+  phone: /(?<![\d+])(?:(?:\+?82[- .]?(?:10|1[1-9]))|(?:0?1[016789]))[- .]?\d{3,4}[- .]?\d{4}(?!\d)/g,
+  landline: /(?<!\d)0[2-6][0-5]?[- .]\d{3,4}[- .]\d{4}(?!\d)/g,
+  email: /(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w-])/g,
+  account: /(?<![\d-])\d{2,6}-\d{2,6}-\d{2,8}(?![\d-])/g,
+  passport: /(?<![A-Za-z0-9])[MmSs]\d{8}(?![A-Za-z0-9])/g,
+  driver: /(?<!\d)\d{2}-\d{2}-\d{6}-\d{2}(?!\d)/g,
+  ipv4: /(?<!\d)(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?!\d)/g,
+  apikey: /(?<![A-Za-z0-9])(?:sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})/g,
+  bearer: /Bearer\s+[A-Za-z0-9._~+/-]{16,}=*/g,
+  hexkey: /(?<![0-9a-fA-F])[0-9a-fA-F]{32,64}(?![0-9a-fA-F])/g,
+  address_kr: /(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?:특별시|광역시|특별자치시|특별자치도|도)?\s*(?:[가-힣]{1,6}(?:시|군|구)\s*){0,2}[가-힣A-Za-z0-9]+(?:로|길)\s*\d+(?:-\d+)?(?:\s*[가-힣]?길\s*\d+(?:-\d+)?)?(?:\s*\([^)\n]{1,30}\))?(?:\s*\d{1,5}호)?/g,
+  address_en: /(?<![\w])\d{1,5}\s+[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)*\s(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Lane|Ln|Dr|Drive|Way|Ct|Court)\b\.?(?:\s*,?\s*(?:Apt|Suite|Ste|Unit)\s*\.?\s*[A-Za-z0-9-]+)?/g,
+  name_role: /(?<![가-힣])([가-힣]{2,4})(?=[ \t]?(?:님|씨|과장|차장|부장|대리|팀장|실장|본부장|이사|박사|변호사|의사|환자|담당자|직원|증인|신청인|보호자|교사))/g,
+  name_label: /(?:성명|이름|환자|신청인|담당자|계약자|예금주|수신자|발신자|대상자|고객명)\s*(?:[:：]|은|는)\s*([가-힣]{2,4})(?![가-힣])/g,
+  name_title_en: /(?<![A-Za-z])(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g,
+  name_label_en: /(?:Name|Patient|Client|Employee|Applicant|Customer|Account\s*holder)\s*:\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g
+};
+const SURNAMES = new Set("김 이 박 최 정 강 조 윤 장 임 한 오 서 신 권 황 안 송 유 류 홍 전 고 문 양 손 배 백 허 남 심 노 하 곽 성 차 주 우 구 민 진 지 엄 채 원 천 방 공 현 함 변 염 여 추 도 소 석 선 설 마 길 연 위 표 명 기 반 왕 금 옥 육 인 맹 제 모 탁 국 어 은 편 용 예 경 봉 사 부 가 복 태 피 호 두".split(" "));
+const NAME_STOP = new Set(["고객","선생","사장","회장","대표","부장","과장","차장","대리","팀장","실장","원장","병원","은행","학교","회사","기관","센터","본부","사무","공무","담당","관계","현장","지점","지사","본사","계약","신청","보호","관리"]);
+
+function addAll(cands, re, kind, prio, text, fn){
+  re.lastIndex = 0; let m;
+  while((m = re.exec(text)) !== null){
+    let s = m.index, e = m.index + m[0].length;
+    if(fn){ const r = fn(m); if(r === false) continue; if(r && r.start !== undefined){ s = r.start; e = r.end; } }
+    cands.push({start:s, end:e, kind:kind, prio:prio});
+  }
+}
+
+function detect(text, lexicon){
+  const c = [];
+  // RRN
+  addAll(c, R.rrn, "RRN", 90, text, m => rrnCheck(m[1]+m[2]) ? null : false);
+  // CARD (validated)
+  addAll(c, R.card, "CARD", 80, text, m => {
+    const raw = m[0], compact = raw.replace(/ /g,""), digits = raw.replace(/\D/g,"");
+    if(digits.length < 13 || digits.length > 19 || !luhnValid(digits)) return false;
+    if(/^\d{6}-?\d{7}$/.test(compact)) return false;
+    if(/^\d{2,6}-\d{2,6}-\d{2,8}$/.test(compact) && digits.length !== 16) return false;
+    return null;
+  });
+  addAll(c, R.phone, "PHONE", 70, text);
+  addAll(c, R.landline, "PHONE", 69, text);
+  addAll(c, R.email, "EMAIL", 75, text);
+  addAll(c, R.account, "ACCOUNT", 60, text, m => {
+    const d = m[0].replace(/\D/g,""); return (d.length >= 9 && d.length <= 16) ? null : false;
+  });
+  addAll(c, R.passport, "PASSPORT", 65, text);
+  addAll(c, R.driver, "DRIVER", 66, text);
+  addAll(c, R.address_kr, "ADDRESS", 55, text);
+  addAll(c, R.address_en, "ADDRESS", 54, text);
+  addAll(c, R.name_role, "NAME", 45, text, m => {
+    const n = m[1]; return (NAME_STOP.has(n) || !SURNAMES.has(n[0])) ? false : {start:m.index, end:m.index+n.length};
+  });
+  addAll(c, R.name_label, "NAME", 46, text, m => {
+    const n = m[1]; return (NAME_STOP.has(n) || !SURNAMES.has(n[0])) ? false : {start:m.index + m[0].lastIndexOf(n), end:m.index + m[0].lastIndexOf(n) + n.length};
+  });
+  addAll(c, R.name_title_en, "NAME", 45, text, m => {
+    const n = m[1], off = m.index + m[0].lastIndexOf(n); return {start:off, end:off+n.length};
+  });
+  addAll(c, R.name_label_en, "NAME", 46, text, m => {
+    const n = m[1], off = m.index + m[0].lastIndexOf(n); return {start:off, end:off+n.length};
+  });
+  addAll(c, R.ipv4, "IP", 40, text);
+  addAll(c, R.apikey, "SECRET", 95, text);
+  addAll(c, R.bearer, "SECRET", 94, text);
+  addAll(c, R.hexkey, "SECRET", 35, text);
+  if(lexicon){
+    for(const [label, term] of lexicon){
+      if(!term) continue;
+      const esc = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const flags = /[가-힣]/.test(term) ? "g" : "gi";
+      const re = new RegExp(esc, flags); let m;
+      while((m = re.exec(text)) !== null){
+        c.push({start:m.index, end:m.index+m[0].length, kind: label.toUpperCase().replace(/[^A-Z0-9_]/g,"_") || "CUSTOM", prio:85});
+        if(m[0].length === 0) re.lastIndex++;
+      }
+    }
+  }
+  // resolve overlaps
+  c.sort((a,b) => b.prio - a.prio || (b.end-b.start) - (a.end-a.start) || a.start - b.start);
+  const chosen = [];
+  for(const cand of c){
+    if(chosen.some(x => cand.start < x.end && x.start < cand.end)) continue;
+    chosen.push(cand);
+  }
+  chosen.sort((a,b) => a.start - b.start);
+  return chosen;
+}
+
+/* ---------- veil / rehydrate ---------- */
+const PH_RE = /\[([A-Z][A-Z0-9_]{0,23})_(\d{1,4})\]/g;
+
+function veil(text, lexicon){
+  const spans = detect(text, lexicon);
+  const counts = {}, valueToToken = new Map(), tokenToValue = new Map(), tokens = [];
+  let out = "", cursor = 0;
+  for(const sp of spans){
+    out += text.slice(cursor, sp.start);
+    const val = text.slice(sp.start, sp.end);
+    let tok = valueToToken.get(val);
+    if(!tok){
+      counts[sp.kind] = (counts[sp.kind] || 0) + 1;
+      tok = "[" + sp.kind + "_" + counts[sp.kind] + "]";
+      valueToToken.set(val, tok); tokenToValue.set(tok, val);
+      tokens.push({token: tok, kind: sp.kind, ordinal: counts[sp.kind], start: sp.start, end: sp.end});
+    }
+    out += tok; cursor = sp.end;
+  }
+  out += text.slice(cursor);
+  return {original:text, outbound:out, spans, tokens, counts, tokenToValue, valueToToken};
+}
+
+function rehydrate(text, tokenToValue){
+  let restored = 0; const unknown = []; const used = new Set();
+  const out = text.replace(PH_RE, (m) => {
+    if(tokenToValue.has(m)){ restored++; used.add(m); return tokenToValue.get(m); }
+    unknown.push(m); return m;
+  });
+  const unused = Array.from(tokenToValue.keys()).filter(k => !used.has(k));
+  return {text: out, restored, unknown: Array.from(new Set(unknown)), unused, complete: unknown.length === 0};
+}
+
+/* ---------- canonical JSON + receipt ---------- */
+function canonical(v){
+  if(v === null || typeof v !== "object") return JSON.stringify(v);
+  if(Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  const keys = Object.keys(v).sort();
+  return "{" + keys.map(k => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+}
+function toHex(buf){ return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join(""); }
+
+async function makeReceipt(veiled, model, question){
+  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const salt = toHex(saltBytes);
+  const enc = new TextEncoder();
+  const inbound = await sha256Hex(salt + veiled.original);
+  const outHash = await sha256Hex(veiled.outbound);
+  const mapText = canonical(Object.fromEntries(Array.from(veiled.tokenToValue.entries()).sort()));
+  const mapHash = await sha256Hex(mapText);
+  const body = {
+    version: "least-receipt/1",
+    ts: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    policy_id: "minimal-v1",
+    model: model,
+    endpoint_host: "tokenfactory.nebius.com",
+    inbound_sha256: inbound,
+    inbound_salt: salt,
+    outbound_sha256: outHash,
+    outbound_bytes: enc.encode(veiled.outbound).length,
+    entities: Object.fromEntries(Object.entries(veiled.counts).sort()),
+    placeholders: veiled.tokens.length,
+    map_sha256: mapHash,
+    question_sha256: await sha256Hex(question || ""),
+    prev_hash: "0".repeat(64)
+  };
+  const bodyForHash = Object.assign({}, body, {usage:{}, latency_ms:null, request_id:null, leak_probe:null});
+  const h = await sha256Hex(canonical(bodyForHash));
+  const receipt = Object.assign({}, bodyForHash, {hash: h, receipt_id: "LSR-" + h.slice(0,12)});
+  return receipt;
+}
+
+/* ---------- samples ---------- */
+const LEXICON = [["CLIENT","한빛물산"],["CLIENT","오로라랩스"],["CLIENT","세린테크"],["PROJECT","블루오션"],["PROJECT","하모니"]];
+const SAMPLES = {
+  hr: {
+    label: "인사 메모",
+    text: "[인사 메모 · 재무팀 · 2026-12-20]\n성명: 김하윤\n주민등록번호: 900215-1123453\n연락처: 010-2222-3333\n이메일: hayoon.kim@example.co.kr\n주소: 서울특별시 서초구 동산로16길 50 (양재동, 써니룩) 504호\n급여 계좌: 110-123-456789 (신한은행)\n2026년 12월 급여: 기본급 4,200,000원, 식대 200,000원, 상여 0원.\n부양가족: 배우자 1명, 자녀 2명. 입사일 2023-04-03, 사번 E-2041.",
+    question: "이 직원의 12월 총 지급액(기본급+식대+상여)은 얼마인가?",
+    sim: "직원 {NAME}의 12월 총 지급액은 4,400,000원입니다(기본급 4,200,000원 + 식대 200,000원 + 상여 0원). 부양가족은 3명입니다."
+  },
+  hospital: {
+    label: "진료 기록",
+    text: "외래 진료 기록\n환자 박서연 님 (920707-2345679)\n연락처 010-4444-5555 / 이메일 seoyeon.park@example.co.kr\n주소 서울특별시 마포구 양화로 45 (서교동, 해오름) 302호\n진료일 2026-12-24. 진료항목: 부비동염. 진료비 128,000원, 본인부담금 38,000원.\n처방: 항생제 7일분. 다음 내원 예정 2027-01-07.",
+    question: "본인부담금과 다음 내원 예정일은?",
+    sim: "진료비는 128,000원, 본인부담금은 38,000원입니다. 환자 {NAME}의 다음 내원 예정일은 2027-01-07입니다."
+  },
+  invoice: {
+    label: "세금계산서",
+    text: "세금계산서 초안\n공급받는 자: (주)한빛물산, 담당 임지우 님\n사업자번호 214-81-12345, 연락처 010-8888-9999, 계좌 333-4567-890123\n품목: 브랜드 가이드 1식 12,000,000원, 웹 배너 3종 2,400,000원.\n합계금액 14,400,000원, 세액 1,440,000원, 청구기한 2027-01-10.",
+    question: "공급가액 합계와 세액, 청구기한은?",
+    sim: "공급가액 합계는 14,400,000원, 세액은 1,440,000원이며 청구기한은 2027-01-10입니다. 담당자는 {NAME} 님이고 거래처는 {CLIENT}입니다."
+  },
+  en: {
+    label: "EN incident note",
+    text: "Incident note — 2026-12-25\nName: Clara Bennett\nEmail: clara.bennett@example.com\nPhone: 010-3333-4444\nAddress: 123 Market St, Apt 4\nCard on file: 4111-1111-1111-1111, account 110-123-456789\nHost 10.20.30.40 logged at 09:12 UTC; ticket TKT-00412\nAPI_KEY=sk-demo1234567890abcdefghijklmnop",
+    question: "Who is the account holder and which card is on file?",
+    sim: "The account holder is {NAME}, card on file {CARD}, and host {IP} logged at 09:12 UTC (ticket TKT-00412)."
+  }
+};
+
+/* ---------- state ---------- */
+let state = {sample:"hr", veiled:null, receipt:null, outbound:null, tampered:false, lastAnswer:""};
+
+function byKind(veiled){
+  const m = {};
+  for(const t of veiled.tokens){ (m[t.kind] = m[t.kind] || []); if(!m[t.kind].includes(t.token)) m[t.kind].push(t.token); }
+  return m;
+}
+
+function renderVeil(){
+  const doc = document.getElementById("doc").value;
+  const v = veil(doc, LEXICON);
+  state.veiled = v;
+  const outEl = document.getElementById("outbound");
+  // build highlighted outbound
+  let html = "", cursor = 0;
+  for(const sp of v.spans){
+    html += escapeHtml(doc.slice(cursor, sp.start));
+    const tok = v.valueToToken.get(doc.slice(sp.start, sp.end));
+    html += '<span class="ph">' + escapeHtml(tok) + '</span>';
+    cursor = sp.end;
+  }
+  html += escapeHtml(doc.slice(cursor));
+  outEl.innerHTML = html || '<span style="color:var(--dim)">(empty)</span>';
+  state.outbound = v.outbound;
+
+  const wEl = document.getElementById("withheld");
+  const entries = Object.entries(v.counts);
+  wEl.innerHTML = entries.length ? entries.map(([k,n]) => '<span class="wtag"><b>' + k + '</b> ×' + n + '</span>').join("")
+    : '<span class="simnote">No sensitive span detected — nothing withheld.</span>';
+
+  const st = document.getElementById("wbstats");
+  st.innerHTML =
+    '<div class="stat"><div class="v mint" id="st-ratio">' + ratioPct(doc, v) + '</div><div class="k">of the text withheld</div></div>' +
+    '<div class="stat"><div class="v" id="st-ent">' + entries.reduce((a,[,n]) => a+n, 0) + '</div><div class="k">entities veiled</div></div>' +
+    '<div class="stat"><div class="v" id="st-tok">' + v.tokens.length + '</div><div class="k">distinct placeholders</div></div>' +
+    '<div class="stat"><div class="v">' + new TextEncoder().encode(doc).length + '→' + new TextEncoder().encode(v.outbound).length + ' B</div><div class="k">payload size</div></div>';
+  renderReceipt();
+}
+
+function ratioPct(doc, v){
+  if(!doc.length) return "0%";
+  const masked = v.spans.reduce((a,s) => a + (s.end - s.start), 0);
+  return Math.round(100 * masked / doc.length) + "%";
+}
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+async function renderReceipt(){
+  const v = state.veiled;
+  const q = document.getElementById("q").value;
+  const model = "offline-simulator (this page)";
+  const receipt = await makeReceipt(v, model, q);
+  state.receipt = receipt;
+  state.tampered = false;
+  document.getElementById("receipt-json").textContent = JSON.stringify(receipt, null, 2);
+  document.getElementById("rid").textContent = receipt.receipt_id;
+  const box = document.getElementById("vres");
+  box.className = "vresult"; box.textContent = "Not verified yet.";
+}
+
+async function verifyNow(){
+  const r = state.receipt, v = state.veiled;
+  if(!r){ return; }
+  const box = document.getElementById("vres");
+  const outHash = await sha256Hex(state.outbound);
+  const outOk = outHash === r.outbound_sha256;
+  const body = Object.assign({}, r); delete body.hash; delete body.receipt_id;
+  const recHash = await sha256Hex(canonical(body));
+  const hashOk = recHash === r.hash;
+  const ok = outOk && hashOk;
+  box.className = "vresult " + (ok ? "ok" : "bad");
+  box.textContent = (ok ? "✓ VERIFIED" : "✗ VERIFICATION FAILED") +
+    "\n  outbound_sha256 " + (outOk ? "matches" : "DOES NOT match") +
+    "\n  receipt hash     " + (hashOk ? "matches" : "DOES NOT match") +
+    "\n  receipt          " + r.receipt_id;
+  return ok;
+}
+
+function runAsk(){
+  const v = state.veiled;
+  const sample = SAMPLES[state.sample];
+  const k = byKind(v);
+  let raw = sample.sim.replace(/\{([A-Z]+)\}/g, (m, kind) => (k[kind] && k[kind][0]) || m);
+  const reh = rehydrate(raw, v.tokenToValue);
+  const ansEl = document.getElementById("answer");
+  ansEl.innerHTML = '<span class="lbl">ANSWER · raw (model) → rehydrated (local)</span>' +
+    '<div class="ans-raw" id="ans-raw">' + escapeHtml(raw) + '</div>' +
+    '<div class="ans-final" id="ans-final">' + escapeHtml(reh.text).replace(/\[([A-Z]+_\d+)\]/g, '<span class="ph">$1</span>') + '</div>';
+  document.getElementById("simnote").textContent = "Offline simulation (deterministic template, no network). Live Nebius Token Factory answers: see the Benchmark section.";
+  state.lastAnswer = reh.text;
+}
+
+/* ---------- wire up ---------- */
+function loadSample(id){
+  state.sample = id;
+  const s = SAMPLES[id];
+  document.getElementById("doc").value = s.text;
+  document.getElementById("q").value = s.question;
+  document.querySelectorAll(".sample").forEach(b => b.setAttribute("aria-pressed", b.dataset.sample === id ? "true" : "false"));
+  renderVeil();
+}
+
+document.querySelectorAll(".sample").forEach(b => {
+  b.addEventListener("click", () => loadSample(b.dataset.sample));
+});
+document.getElementById("doc").addEventListener("input", () => { renderVeil(); });
+document.getElementById("q").addEventListener("input", () => { renderReceipt(); });
+document.getElementById("run").addEventListener("click", () => { runAsk(); });
+document.getElementById("verify").addEventListener("click", () => { verifyNow(); });
+document.getElementById("tamper").addEventListener("click", () => {
+  if(!state.outbound) return;
+  state.outbound = state.outbound.slice(0, -1) + (state.outbound.slice(-1) === " " ? "." : " ");
+  state.tampered = true;
+  verifyNow();
+});
+document.getElementById("restore").addEventListener("click", () => {
+  state.outbound = state.veiled.outbound; state.tampered = false; verifyNow();
+});
+
+/* ---------- benchmark render ---------- */
+function pct(x){ return (x === null || x === undefined) ? "—" : (Math.round(x * 1000) / 10) + "%"; }
+function renderBench(){
+  let R0 = null;
+  try { R0 = JSON.parse(document.getElementById("bench-data").textContent.replace(/\/\*RESULTS_(START|END)\*\//g, "").trim()); } catch(e){ R0 = null; }
+  if(!R0 || !R0.detector){ return; }
+  const d = R0.detector, v = R0.veil, live = R0.live;
+  document.getElementById("det-docs").textContent = "· " + d.docs + " docs · " + d.gold_spans + " gold spans";
+  document.getElementById("bench-sub").textContent = "From bench/results.json — synthetic bilingual corpus, seed " + R0.meta.seed + ", " + R0.meta.python + ", " + R0.meta.platform + ".";
+  const tb = document.querySelector("#det-table tbody");
+  tb.innerHTML = Object.entries(d.per_kind).map(([k, r]) =>
+    "<tr><td><b>" + k + "</b></td><td class='num'>" + r.tp + "</td><td class='num'>" + r.fp + "</td><td class='num'>" + r.fn +
+    "</td><td class='num'>" + pct(r.precision) + "</td><td class='num'>" + pct(r.recall) + "</td></tr>").join("");
+  const na = d.validator_ablation.naive_regex_only, va = d.validator_ablation.validated;
+  document.getElementById("abl").textContent =
+    "micro P " + pct(d.micro_precision) + " · R " + pct(d.micro_recall) + " · F1 " + pct(d.micro_f1) +
+    "   |   validator ablation — RRN FP: naive " + na.rrn.fp + " → " + va.rrn.fp + ", CARD FP: naive " + na.card.fp + " → " + va.card.fp;
+
+  const rows = [
+    ["gold values still visible after veil()", v.gold_values_visible_after_veil + " / " + v.gold_values_checked],
+    ["gold spans covered by a mask", pct(v.coverage)],
+    ["rehydration round-trips", v.rehydration.roundtrip_ok + " / " + v.rehydration.docs_with_tokens],
+    ["payload shrink (UTF-8 bytes)", v.byte_shrink_pct + "%"],
+    ["veil() latency p50 / p95", v.latency_us.p50 + " / " + v.latency_us.p95 + " µs"],
+    ["veil() throughput", v.latency_us.docs_per_second + " docs/s"],
+    ["latency calls", v.latency_us.calls]
+  ];
+  document.querySelector("#veil-table tbody").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td class='num'><b>" + r[1] + "</b></td></tr>").join("");
+  document.getElementById("veil-note").textContent = "Latency is measured in-process (Python " + R0.meta.python + ", no network). Rehydration round-trip = every placeholder token restored exactly.";
+
+  const bn = [
+    ["0 / " + v.gold_values_checked, "gold values visible after veil"],
+    [pct(d.micro_f1), "detector micro F1 (synthetic)"],
+    [v.latency_us.p50 + " µs", "veil() median latency"],
+    [live ? (live.leak_probes.recovered + " / " + live.leak_probes.probes) : "pending", "leak probes recovered (live)"]
+  ];
+  document.getElementById("bignums").innerHTML = bn.map(x => '<div class="bn"><div class="v">' + x[0] + '</div><div class="k">' + x[1] + '</div></div>').join("");
+
+  if(R0.stress && R0.stress.length){
+    document.getElementById("stress-panel").style.display = "";
+    document.querySelector("#stress-table tbody").innerHTML = R0.stress.map(r =>
+      "<tr><td>" + r.case + "</td><td class='num'>" + r.detected + " / " + r.n + "</td><td class='num'><b>" + Math.round(r.recall * 100) + "%</b></td></tr>").join("");
+  }
+  if(live && !live.error){
+    document.getElementById("live-panel").style.display = "";
+    document.getElementById("live-model").textContent = "· " + live.model + " · " + live.models_available + " models on the endpoint";
+    const u = live.utility, lp = live.leak_probes;
+    const rows2 = [
+      ["utility — raw document", u.raw_correct + " / " + u.total + " (" + pct(u.raw_accuracy) + ")"],
+      ["utility — veiled (LEAST)", u.veiled_correct + " / " + u.total + " (" + pct(u.veiled_accuracy) + ")"],
+      ["leak probes recovered", lp.recovered + " / " + lp.probes + " (" + pct(lp.recovery_rate) + ")"],
+      ["leak probes partial", lp.partial + " / " + lp.probes + " (" + pct(lp.partial_rate) + ")"],
+      ["Token Factory round-trip p50 / max", live.latency_ms.p50 + " / " + live.latency_ms.max + " ms"],
+      ["tokens used (veiled runs + probes)", live.tokens_total]
+    ];
+    document.querySelector("#live-table tbody").innerHTML = rows2.map(r => "<tr><td>" + r[0] + "</td><td class='num'><b>" + r[1] + "</b></td></tr>").join("");
+    document.getElementById("live-note").textContent = "Endpoint " + live.endpoint + " · model " + live.model + " · every veiled call goes through least.pipeline.ask() and carries a verified receipt.";
+  }
+}
+
+/* ---------- boot ---------- */
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+function boot(){
+  loadSample("hr");
+  renderBench();
+}
+})();
+</script>
+</body>
+</html>

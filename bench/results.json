@@ -1,0 +1,222 @@
+{
+ "meta": {
+  "project": "LEAST",
+  "seed": 20261225,
+  "docs": 500,
+  "python": "3.12.16",
+  "platform": "Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
+  "generated_at": "2026-12-25T09:26:32+00:00"
+ },
+ "detector": {
+  "docs": 500,
+  "gold_spans": 3400,
+  "per_kind": {
+   "ACCOUNT": {
+    "tp": 300,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ADDRESS": {
+    "tp": 400,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "CARD": {
+    "tp": 200,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "CLIENT": {
+    "tp": 300,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DRIVER": {
+    "tp": 100,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "EMAIL": {
+    "tp": 500,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "IP": {
+    "tp": 100,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "NAME": {
+    "tp": 500,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PASSPORT": {
+    "tp": 100,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PHONE": {
+    "tp": 600,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PROJECT": {
+    "tp": 200,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "RRN": {
+    "tp": 200,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SECRET": {
+    "tp": 200,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "micro_precision": 1.0,
+  "micro_recall": 1.0,
+  "micro_f1": 1.0,
+  "fp_examples": [],
+  "validator_ablation": {
+   "naive_regex_only": {
+    "rrn": {
+     "tp": 200,
+     "fp": 100
+    },
+    "card": {
+     "tp": 200,
+     "fp": 700
+    }
+   },
+   "validated": {
+    "rrn": {
+     "tp": 200,
+     "fp": 0
+    },
+    "card": {
+     "tp": 200,
+     "fp": 0
+    }
+   }
+  }
+ },
+ "veil": {
+  "docs": 500,
+  "gold_values_checked": 3400,
+  "gold_values_visible_after_veil": 0,
+  "leak_examples": [],
+  "gold_spans_covered_by_mask": 3400,
+  "coverage": 1.0,
+  "bytes_in": 194253,
+  "bytes_out": 150954,
+  "byte_shrink_pct": 22.29,
+  "rehydration": {
+   "docs_with_tokens": 500,
+   "roundtrip_ok": 500
+  },
+  "latency_us": {
+   "calls": 3000,
+   "p50": 127.6,
+   "p95": 144.4,
+   "p99": 184.7,
+   "mean": 128.4,
+   "docs_per_second": 7777.1
+  }
+ },
+ "stress": [
+  {
+   "case": "Korean name, no role/label, no lexicon",
+   "n": 20,
+   "detected": 0,
+   "recall": 0.0
+  },
+  {
+   "case": "Korean name, no context, with lexicon",
+   "n": 20,
+   "detected": 20,
+   "recall": 1.0
+  },
+  {
+   "case": "Korean name + role suffix (담당자 … 님)",
+   "n": 20,
+   "detected": 20,
+   "recall": 1.0
+  },
+  {
+   "case": "English name, no title/label",
+   "n": 20,
+   "detected": 0,
+   "recall": 0.0
+  },
+  {
+   "case": "RRN without hyphen",
+   "n": 1,
+   "detected": 1,
+   "recall": 1.0
+  },
+  {
+   "case": "RRN with space",
+   "n": 1,
+   "detected": 1,
+   "recall": 1.0
+  },
+  {
+   "case": "mobile phone without hyphens",
+   "n": 20,
+   "detected": 20,
+   "recall": 1.0
+  },
+  {
+   "case": "email followed by a full stop",
+   "n": 20,
+   "detected": 20,
+   "recall": 1.0
+  }
+ ],
+ "live": null,
+ "live_note": "NEBIUS_API_KEY not set at benchmark time; live section skipped.",
+ "wall_seconds": 0.5
+}
